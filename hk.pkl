@@ -2,7 +2,7 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
-min_hk_version = "2.16.0"
+min_hk_version = "2.17.0"
 fail_fast = false
 recheck_after_fix = true
 
@@ -25,8 +25,18 @@ hooks {
 
 steps {
   ["hk-validate"] = Builtins.hk_validate
+  ["unicode-smuggling-guard"] {
+    glob = "**/*"
+    cache = true
+    check = new CommandSpec {
+      command = new Command {
+        argv = List("uvx", "unicode-smuggling-guard==1.4.0", "--", "{{files}}")
+      }
+      effect = "read"
+    }
+  }
   ["fix-byte-order-marker"] = Builtins.byte_order_marker
-  // 覆盖无扩展名的私钥文件（如 id_ed25519）；glob 防止 0 文件匹配时无参调用报错，二进制文件仍由默认 allow_binary = false 过滤。
+  // hk 的 types = ["text"] 会把 -----BEGIN 开头的文件误判为二进制，须用 glob + types = null 覆盖私钥文件（如 id_ed25519、*.pem）；二进制文件仍由默认 allow_binary = false 过滤。
   ["detect-private-key"] = (Builtins.detect_private_key) {
     glob = "**/*"
     types = null
@@ -35,19 +45,18 @@ steps {
   // 解析器沿用上游实现，由 uv 隔离提供，无需额外的 hook runner。
   ["check-toml"] {
     glob = "**/*.toml"
-    depends = List("fix-byte-order-marker")
     cache = true
     check = preCommitCheck("check-toml")
   }
   ["check-json"] {
     glob = "**/*.json"
-    depends = List("fix-byte-order-marker")
     cache = true
     check = preCommitCheck("check-json")
   }
-  ["check-added-large-files"] = (Builtins.check_added_large_files) { allow_binary = true }
+  ["check-added-large-files"] = Builtins.check_added_large_files
   ["check-merge-conflict"] = Builtins.check_merge_conflict
-  ["check-case-conflict"] = (Builtins.check_case_conflict) { allow_binary = true }
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-portable-filenames"] = Builtins.check_portable_filenames
   // 行尾空白可能属于字符串或代码示例，只由理解语法的格式化器处理。
   ["end-of-file-fixer"] = Builtins.newlines
   ["mixed-line-ending"] {
@@ -86,16 +95,11 @@ steps {
   ["destroyed-symlinks"] = Builtins.destroyed_symlinks
   ["check-yaml"] {
     glob = List("**/*.yaml", "**/*.yml")
-    depends = List("fix-byte-order-marker")
     cache = true
     check = preCommitCheck("check-yaml")
   }
-  ["check-shebang-scripts-are-executable"] = (Builtins.check_shebang_scripts_are_executable) {
-    depends = List("fix-byte-order-marker")
-  }
-  ["check-executables-have-shebangs"] = (Builtins.check_executables_have_shebangs) {
-    depends = List("fix-byte-order-marker")
-  }
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
   ["project-check"] {
     check = new CommandSpec {
       command = new Command {
