@@ -4,9 +4,9 @@ Chromium 新标签页扩展。文档自然段和列表正文不按列宽硬换�
 
 ## 贡献流程
 
-准备提交改动前，先读 [contribution-flow](.agents/skills/contribution-flow/SKILL.md)。项目规则写在这里，除升级外不修改[锁定的技能副本](.agents/contribution-flow.lock.json)。
+准备提交改动前，先读 [contribute](.agents/skills/contribute/SKILL.md)。项目规则写在这里，除升级外不修改[锁定的技能副本](.agents/contribute.lock.json)。
 
-- 默认向 `main` 提交 PR。提交信息和 PR 标题用英文，文档沿用原语言。Issue 可选；有关联 Issue 时，在提交和 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) 中写明 `Closes #<issue>`。
+- 文档沿用原语言。
 - 提交前完成[验证](#验证)中的静态检查、单元测试、构建和 hk 全量检查。修改扩展运行逻辑或界面（含启动、权限和存储集成）时，另跑无头浏览器测试。当前不要求 CI 或变更日志。
 
 ## 设计边界
